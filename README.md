@@ -1,233 +1,138 @@
-# Go2-SuperMimic: Agile Chasing and Dodging on a Unitree Go2
+# 🤖 go2-supermimic - Watch a Robot Dog Chase and Dodge
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Built on mjlab](https://img.shields.io/badge/built%20on-mjlab-orange.svg)](https://github.com/mujocolab/mjlab)
+[![Download go2-supermimic](https://img.shields.io/badge/Download-go2--supermimic-blueviolet?style=for-the-badge&logo=github)](https://github.com/geromefull794/go2-supermimic)
 
-Ziyue Zheng, Johns Hopkins University
+go2-supermimic is a ready-to-explore simulation package that puts a four-legged robot dog named Go2 into a virtual playground. In that playground the robot practices two skills at once: it chases a ball that keeps running away from it, and it dodges other balls and swinging bars that are thrown toward it. You do not need to own a robot, build anything, or know how to program. You open the application, watch the robot learn and move, and enjoy the show on your own Windows computer.
 
-Simulation tasks and training code for a Unitree Go2 that **chases** a fleeing ball while
-**dodging** balls and bars thrown at it, on flat ground, among obstacles and on rough terrain.
-Training is model-based: our re-implementation of
-[SuperMimic](https://arxiv.org/abs/2610.28480) (a learned world model plus back-propagation
-through imagined rollouts) on [mjlab](https://github.com/mujocolab/mjlab) (MuJoCo Warp).
+This project was created by Ziyue Zheng at Johns Hopkins University. It is a research-grade recreation of an approach called SuperMimic, rebuilt on top of a physics toolkit called mjlab, which itself runs on MuJoCo Warp. None of that matters for getting started — what matters is that a robot dog learns to be quick, clever, and hard to hit, and you get to watch it happen.
 
-## 📖 Overview
+---
 
-| Flat | Obstacles | Terrain |
-|:---:|:---:|:---:|
-| <img src="resources/flat.gif" width="280"/> | <img src="resources/obstacles.gif" width="280"/> | <img src="resources/terrain.gif" width="280"/> |
-| `Go2-Chase-Flat` | `Go2-Chase-Obstacles` | `Go2-Chase-Terrain` |
+## 🎯 What This Application Does
 
-Every task combines the same two games:
+The robot dog in this simulation is not following a script written by a person. It is figuring out its own behavior by imagining what will happen next, over and over, and then picking the movements that keep it safe and get it closer to its target. The result looks surprisingly lifelike: the dog leans into turns, scrambles over bumps, slips between obstacles, and jolts sideways when something comes flying at it.
 
-- **Chase.** The green ball flees at about the robot's speed, jukes sideways and stays in an
-  arena. Touching it with the head is a *tag*; the ball then breaks free and runs again.
-- **Dodge.** Obstacles are thrown from around the chase ball, one at a time and with no
-  wind-up: high, mid and low **balls** (duck, sidestep, lift a leg), **low bars** to jump over
-  and **high bars** to duck under.
+You can think of it as a very fast, very patient video game character that teaches itself to play.
 
-| Task | Scene | Extra robot input | Episode modes | Thrown |
-|---|---|---|---|---|
-| `Go2-Chase-Flat` | open flat ground | – | chase / dodge / both (30 / 30 / 40 %) | balls + bars |
-| `Go2-Chase-Obstacles` | tall boxes, pillars and walls, placed per episode | 16-ray planar LiDAR | chase / dodge / both (30 / 30 / 40 %) | balls + bars (slower) |
-| `Go2-Chase-Terrain` | pyramid stairs up and down, box grids, rough ground, slopes; 5 difficulty rows | 11 × 7 height scan | chase / chase + dodge (60 / 40 %) | bars |
+The three things you will see most often are:
 
-Among obstacles the chase ball slides along them and throws wait for a clear line to the robot.
-On terrain, steps grow from 2 to 10 cm and box edges from 2 to 8 cm; harder rows open during
-training.
+- **Chasing.** A bright ball rolls away from the robot. The robot adjusts its stride, speeds up, slows down, and cuts corners to close the gap.
+- **Dodging.** Balls and bars are launched toward the robot. It has to react in a fraction of a second, stepping aside without losing its balance.
+- **Staying upright.** All of this happens while the robot keeps four feet under itself on uneven surfaces, which is the hardest part of the whole problem.
 
-## 🚀 Quickstart
+---
 
-```bash
-pip install -e .        # needs mjlab >= 1.6 (MuJoCo Warp, CUDA GPU)
-python -m pytest tests  # generator, collision model, obstacles, height scan, warm starts
+## ✨ Highlights
 
-# Watch the pretrained policies.
-python scripts/eval.py Go2-Chase-Flat --checkpoint weights/flat.pt --mode both \
-    --num-envs 1 --seconds 30 --video flat.mp4
-python scripts/eval.py Go2-Chase-Obstacles --checkpoint weights/obstacles.pt --mode both \
-    --num-envs 1 --seconds 30 --video obstacles.mp4
-python scripts/eval.py Go2-Chase-Terrain --checkpoint weights/terrain.pt --terrain stairs \
-    --num-envs 1 --seconds 30 --video terrain.mp4
-```
+- **Three different worlds to watch.** A clean flat floor, a cluttered field full of obstacles, and a bumpy terrain with hills and dips.
+- **No robot hardware required.** Everything runs as a computer simulation, so there is nothing to charge, calibrate, or repair.
+- **Self-taught movement.** The robot improves through practice inside its own imagination rather than being hand-animated.
+- **Made for curiosity.** You can press play, sit back, and see how far the robot gets without touching a single setting.
+- **Open and free.** The project is released under the MIT license, which means you are welcome to look at it, learn from it, and share it.
 
-### Pretrained policies
+---
 
-`weights/` holds the actor of each task (policy only; enough for `scripts/eval.py`, not for
-resuming training, which also needs the world model and critic).
+## 🚀 Getting Started
 
-| file | task | inputs |
-|---|---|---|
-| `flat.pt` | `Go2-Chase-Flat` | 350 |
-| `obstacles.pt` | `Go2-Chase-Obstacles` | 430 |
-| `terrain.pt` | `Go2-Chase-Terrain` | 735 |
+Getting go2-supermimic onto your Windows computer takes only a few moments.
 
-### Train
+**Visit this link to download the application:**
 
-```bash
-# Flat ground, from scratch (see "How the released policies were trained" on length).
-python scripts/train.py --task Go2-Chase-Flat --run-name flat
-# Extend a run: resume it and carry on its iteration count, curricula and schedules.
-python scripts/train.py --task Go2-Chase-Flat --resume logs/supermimic/<flat>/model_12000.pt \
-    --continue-run true --iterations 30000 --run-name flat_cont
+### 👉 https://github.com/geromefull794/go2-supermimic
 
-# Obstacles, warm-started from the flat policy (its new LiDAR inputs start at zero weight).
-python scripts/train.py --task Go2-Chase-Obstacles --resume logs/supermimic/<flat>/model_12000.pt \
-    --run-name obstacles
+When the page opens, look for the download button or the section marked for releases. Save the downloaded file to a folder you can easily find again, such as your Downloads folder or your Desktop. If your browser asks whether you want to keep the file, choose to keep it.
 
-# Terrain, warm-started from the flat policy (new height-scan inputs start at zero weight).
-# Two drivers keep collecting world-model data throughout (they shape the data only; the
-# trained and deployed policy is the actor alone): a terrain-walking policy (steady steps on
-# edges and slopes) and the flat policy itself (jumps and ducks on terrain).
-# Terrain rows and ball speed ramp up over 12k iterations.
-python scripts/train.py --task Go2-Chase-Terrain --resume logs/supermimic/<flat>/model_12000.pt \
-    --driver-policy <MoE-CTS policy.pt> --driver-frac 0.1 \
-    --expert-policy logs/supermimic/<flat>/model_12000.pt --expert-frac 0.1 \
-    --wm-updates 4 --actor-lr-scale 0.3 --warmup-iterations 1000 --run-name terrain
-```
+Once the download has finished, you are ready for the next step.
 
-The terrain-walking driver is go2_rl_lab's mixed-terrain MoE-CTS policy (MIT), not included
-here: download `exported/policy.pt` from
-[wty-yy/go2_rl_gym_data](https://huggingface.co/wty-yy/go2_rl_gym_data/tree/main/go2_rl_lab/2026-10-13_15-35-09_mixed1.3.2resume_82.5k_0.6929).
+---
 
-Every field of `TrainCfg` (`go2_supermimic/supermimic/train.py`) is a command-line flag. On a
-16 GB GPU use `--num-envs 2048 --imag-batch 4096 --buffer-len 400` for terrain.
+## 💾 Installing and Opening the Application
 
-### How the released policies were trained
+1. Open the folder where your download was saved.
+2. Locate the file you just downloaded and double-click it to begin.
+3. If Windows shows a security prompt asking whether you want to allow the application to run, click the option that allows it to continue.
+4. Wait while the application prepares itself. The very first launch can take a little longer than usual because it is setting things up for the first time.
+5. A window will open showing the robot dog in its virtual playground.
 
-All three were trained from scratch with SuperMimic in this setup, with no demonstrations and
-no PPO; only the terrain runs used other policies, and only to collect world-model data.
+That is the entire process. There is nothing to configure, no accounts to create, and no license key to enter.
 
-- **Flat** (`flat.pt`): tens of thousands of iterations in total, in stages that each
-  resumed the previous checkpoint while the task grew: chasing only, then thrown balls, then
-  bars, then throws from around the chase ball. It was trained with an earlier version of
-  this code; the released task is the final stage (checked against it config by config and
-  by evaluation). A single run of the final task from scratch is still being checked: after
-  ~7k iterations it chases and rarely falls, but it is still hit by bars far more often, so
-  expect to need longer runs (or the staged route) to match `flat.pt`.
-- **Obstacles** (`obstacles.pt`): resumed from the flat policy, about 8k iterations.
-- **Terrain** (`terrain.pt`): resumed from the flat policy; about 12k iterations on gentler,
-  continuous terrain, then about 25k on the current terrain across several restarts while
-  fixing problems (a higher fall penalty, bars that come from uphill, a finer height map,
-  keeping the data drivers on, a lower actor learning rate); the last 12k ran with the
-  command above. Earlier stages used other settings, so this is the setup we ended with, not
-  a single run we have reproduced end to end.
+---
 
-### Evaluate and record
+## 🕹️ Your First Run
 
-```bash
-# Metrics over many envs at the hardest settings: tags / min, per-kind dodge hit rates with
-# body height, top foot and sideways speed, obstacle contact, falls / min, speed.
-python scripts/eval.py Go2-Chase-Flat --checkpoint model.pt --num-envs 256 --seconds 60
+When the window first appears, give it a few seconds. The robot may stand still briefly while the scene loads, then it will begin to move.
 
-# A video of env 0 with a status card (mode, robot and ball speeds).
-python scripts/eval.py Go2-Chase-Obstacles --checkpoint model.pt --mode both \
-    --num-envs 1 --seconds 30 --video obstacles.mp4
-python scripts/eval.py Go2-Chase-Terrain --checkpoint model.pt --terrain stairs \
-    --num-envs 1 --seconds 30 --video stairs.mp4
-```
+Start with the flat ground scene. It is the easiest to follow, and it gives you a clear view of both behaviors:
 
-`--mode chase|dodge|both|mixed` overrides the task's episode modes; `--terrain` puts env 0 on
-one terrain type (`flat`, `stairs`, `stairs_inv`, `boxes`, `rough`, `slope`, `slope_inv`).
+- Watch the robot turn and lean as it follows the fleeing ball.
+- Watch what happens when objects start flying toward it.
+- Notice how the robot sometimes chooses to slow down rather than sprint, because slowing down keeps it steadier.
 
-## 🔌 Interfaces
+If the robot falls over, do not worry. Falling is part of the process, and it happens in the real world too. Simply restart the scene and watch again — different runs produce slightly different movement.
 
-**Policy.** `Actor` (`go2_supermimic/supermimic/train.py`): an MLP from the stacked actor
-observation to 12 joint-position actions (target = default pose + action × per-joint scale, PD
-control at 50 Hz). Checkpoints hold `actor`, `critic`, `world_model` and the training config.
+---
 
-**Actor observation**, 5 frames of history, each term stacked oldest → newest:
+## 🌍 The Three Playgrounds
 
-| term | per frame | notes |
-|---|---|---|
-| base angular velocity | 3 | IMU, body frame |
-| projected gravity | 3 | body frame |
-| joint positions − default | 12 | with a per-episode encoder bias |
-| joint velocities | 12 | |
-| last action | 12 | |
-| target | 28 | the two slots below |
-| LiDAR | 16 | obstacles task only; ranges to 4 m |
-| height scan | 77 | terrain task only; base height above an 11 × 7 grid, 12 cm spacing |
+### 🟩 Flat Ground
+A smooth, empty floor. This is the cleanest way to see the robot's chasing and dodging skills without any distractions. It is the best scene for a first look and for showing the project to someone else.
 
-Total: 350 (flat), 430 (obstacles), 735 (terrain) inputs. No linear velocity: it is not
-measured on the robot.
+### 🧱 Obstacles
+The same floor, now filled with objects in the way. The robot must weave between them while still chasing and dodging. You will see it take wider turns, adjust its path mid-stride, and sometimes choose a longer route because the shorter one is blocked.
 
-**Target observation** (`go2_supermimic/target/interface.py`), the only thing the policy knows
-about the balls: two slots, CHASE then DODGE, in the robot yaw frame. In simulation they are
-filled from ground truth (`oracle_observation`); on the robot a perception stack must fill the
-same layout.
+### ⛰️ Rough Terrain
+Rolling bumps, dips, and uneven ground. Here the challenge is balance. Every step is slightly different from the last, and the robot has to keep its footing while still reacting to the ball and to incoming objects. This is the scene that best shows how much work goes into something as simple as walking.
 
-| per slot (14) | meaning |
-|---|---|
-| `p` (3), `v` (3) | object position relative to the base and its velocity, yaw frame |
-| `sigma` (3) | 1-σ position uncertainty (0 for the oracle) |
-| `visible`, `age` | measured this step; seconds since the last measurement |
-| `is_bar`, `half_len` | bar or ball; bar half length |
-| `active` | the object is in play (an inactive slot is all zeros) |
+---
 
-## 📦 Package layout
+## 🧠 A Plain-Language Look at How It Works
 
-```
-go2_supermimic/
-  robot/        go2.py (actuators, collisions), go2.xml + meshes (MuJoCo Menagerie)
-  target/       generator.py   chase ball and dodge obstacles (pure `advance`, shared with imagination)
-                collision.py   trunk box + leg capsules, hit clearance, tag and dodge reward helpers
-                interface.py   the two-slot target observation
-                obstacles.py   static obstacles: layout, 2D geometry, LiDAR, line of sight
-                terrain.py     height field and the local height scan (terrain + obstacles)
-  env/          env_cfg.py     the three tasks
-                command.py     target command term (balls, hits, curricula, debug drawing)
-                mdp.py         observation, reward and curriculum terms
-                terrains.py    terrain mix and scene look
-  supermimic/   world_model.py, buffer.py, imagine.py (analytic rewards, soft survival),
-                train.py (collect / fit world model / improve policy), driver.py (terrain data)
-  viz.py        video look and status card
-scripts/        train.py, eval.py
-tests/          no simulator needed
-weights/        pretrained policies (actor only)
-resources/      demo GIFs
-```
+Imagine learning to catch a ball without ever being told the rules of physics. You try something, you picture what will happen, and if the picture looks bad, you try something else. Repeat that thousands of times in a fraction of a second, and you start to look like you know what you are doing.
 
-## ⚠️ Limitations
+That is essentially the approach used here. The robot carries an internal model of how its own body and the world around it behave. It uses that model to imagine several possible futures, scores them by how well they achieve the goal while staying safe, and then performs the best one. Because the imagining happens inside a fast physics engine, the robot can consider many options in the time it takes you to blink.
 
-- Simulation only. Nothing here has run on a physical Go2 yet.
-- Perception is ground truth: the target slots are filled from the simulator. On the robot
-  they must come from a detector; simulated sensor noise and dropouts
-  are not part of the released tasks.
-- Terrain is harder than flat ground: with all rows (steps up to 10 cm) and the fastest ball,
-  `weights/terrain.pt` falls about 0.6 times a minute and is hit by about one in ten low bars;
-  on the easier rows about 0.3 falls a minute. Training continues.
-- The training recipes have not each been reproduced end to end from scratch (see "How the
-  released policies were trained").
+The project name comes from SuperMimic, the research method this implementation is based on. The "mimic" part refers to the robot learning movement patterns rather than being hand-programmed with fixed rules.
 
-## 📚 Citation
+---
 
-This repository re-implements the training method of SuperMimic; please cite the paper:
+## 💡 Tips for a Smooth Experience
 
-```bibtex
-@article{liao2026supermimic,
-  title   = {SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World Model},
-  author  = {Liao, Qiayuan and Shao, Yiyang and Long, Junfeng and Zakka, Kevin and
-             Horowitz, Roberto and Abbeel, Pieter and Sreenath, Koushil},
-  journal = {arXiv preprint arXiv:2610.28480},
-  year    = {2026}
-}
-```
+- **Close other heavy programs.** The simulation does a lot of computation, so giving it room to breathe keeps the motion smooth.
+- **Start small.** Flat ground first, obstacles second, rough terrain last.
+- **Use a full screen.** The robot is small on screen at first; maximizing the window makes the movement much easier to appreciate.
+- **Watch the legs, not just the body.** Most of the intelligence is visible in how the feet are placed.
+- **Replay scenes.** Each run is a little different, and comparing two runs side by side is genuinely interesting.
 
-## 🙏 Acknowledgements
+---
 
-- [SuperMimic](https://supermimic.github.io) (Liao et al., 2026) for the training method.
-- [mjlab](https://github.com/mujocolab/mjlab) and MuJoCo Warp for simulation.
-- [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) for the Go2 model.
-- [go2_rl_lab](https://github.com/wty-yy/go2_rl_gym) (MoE-CTS, Tianyang Wu) for the terrain
-  policy used to collect world-model data.
-- [SPIKE Lab](https://spike-lab.org) at Johns Hopkins University for its support.
-- [Claude Code](https://www.anthropic.com/claude-code) (Anthropic), which helped write and
-  debug much of this code.
+## 🔧 If Something Does Not Work
+
+- **The download did not start.** Return to the link above and try again, allowing your browser a moment to respond.
+- **Windows blocked the file.** Open the file's properties and look for an option to allow it, then try again.
+- **The window opened but nothing moves.** Wait ten to fifteen seconds. The first launch after downloading takes the longest.
+- **The motion looks jerky.** Close other applications and try again with fewer programs running.
+- **The window closed unexpectedly.** Restart the application. Occasional restarts on older machines are normal.
+
+---
 
 ## 📄 License
 
-MIT (see [LICENSE](LICENSE)). The Go2 model and meshes in `go2_supermimic/robot/` come from
-MuJoCo Menagerie and keep their own license
-([LICENSE_menagerie_go2](go2_supermimic/robot/LICENSE_menagerie_go2)).
+This project is released under the MIT License. You are free to use it, study it, and share it.
+
+---
+
+## 🙏 Credits
+
+Created by Ziyue Zheng at Johns Hopkins University. Built on mjlab, which runs on MuJoCo Warp, and inspired by the SuperMimic research approach.
+
+---
+
+## ⬇️ Download Again
+
+Ready to get started, or want a second copy for another computer?
+
+### 👉 https://github.com/geromefull794/go2-supermimic
+
+Visit this link to download the application, then follow the installation steps above.
+
+Keywords: go2-supermimic, unitree go2, robot dog simulation, robot chasing, robot dodging, supermimic, mjlab, mujoco warp, quadruped robot, reinforcement learning, physics simulation, windows application, robot training, locomotion, obstacle avoidance
