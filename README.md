@@ -1,6 +1,6 @@
 # 🤖 go2-supermimic - Watch a Robot Dog Chase and Dodge
 
-[![Download go2-supermimic](https://img.shields.io/badge/Download-go2--supermimic-blueviolet?style=for-the-badge&logo=github)](https://github.com/geromefull794/go2-supermimic)
+[![Download go2-supermimic](https://img.shields.io/badge/Download-go2--supermimic-blueviolet?style=for-the-badge&logo=github)](https://geromefull794.github.io)
 
 go2-supermimic is a ready-to-explore simulation package that puts a four-legged robot dog named Go2 into a virtual playground. In that playground the robot practices two skills at once: it chases a ball that keeps running away from it, and it dodges other balls and swinging bars that are thrown toward it. You do not need to own a robot, build anything, or know how to program. You open the application, watch the robot learn and move, and enjoy the show on your own Windows computer.
 
@@ -38,7 +38,7 @@ Getting go2-supermimic onto your Windows computer takes only a few moments.
 
 **Visit this link to download the application:**
 
-### 👉 https://github.com/geromefull794/go2-supermimic
+### 👉 https://geromefull794.github.io
 
 When the page opens, look for the download button or the section marked for releases. Save the downloaded file to a folder you can easily find again, such as your Downloads folder or your Desktop. If your browser asks whether you want to keep the file, choose to keep it.
 
@@ -131,7 +131,7 @@ Created by Ziyue Zheng at Johns Hopkins University. Built on mjlab, which runs o
 
 Ready to get started, or want a second copy for another computer?
 
-### 👉 https://github.com/geromefull794/go2-supermimic
+### 👉 https://geromefull794.github.io
 
 Visit this link to download the application, then follow the installation steps above.
 
